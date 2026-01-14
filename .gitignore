@@ -1,0 +1,7 @@
+.env
+backups/
+logs/
+tmp_parsers_output/
+node_modules
+.next
+.DS_Store

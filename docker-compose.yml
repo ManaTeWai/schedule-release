@@ -1,0 +1,35 @@
+services:
+  web:
+    build: ./site
+    container_name: schedule
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - schedule_data:/app/src/data
+    environment:
+      - NODE_ENV=production
+
+  parsers:
+    build: ./parsers
+    container_name: schedule-parsers
+    restart: "no"
+    volumes:
+      - ./site/src/data:/data
+      - ./tmp_parsers_output:/tmp
+      - ./backups:/backups
+      - ./logs:/logs
+    env_file:
+      - .env
+
+  cron:
+    image: alpine:3.19
+    container_name: schedule-cron
+    restart: always
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./cron/crontab:/etc/crontabs/root
+    command: crond -f -d 8
+
+volumes:
+  schedule_data:
