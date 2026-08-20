@@ -14,11 +14,11 @@ interface Option {
 }
 
 export function makeSafeId(str: string): string {
-  return slugify(str, {
-    lower: true,
-    strict: true,   // убирает всё, кроме [a-z0-9-]
-    locale: "ru",   // корректная транслитерация кириллицы
-  });
+	return slugify(str, {
+		lower: true,
+		strict: true, // убирает всё, кроме [a-z0-9-]
+		locale: "ru", // корректная транслитерация кириллицы
+	});
 }
 
 export const prepareOptions = (items: RawItem[]): Option[] => {
@@ -80,7 +80,7 @@ export const prepareOptions = (items: RawItem[]): Option[] => {
 
 // Аналогичная функция для данных tr2: формирует список преподавателей в формате
 // "Преподаватель, кафедра" (parent через поле `from`). Возвращает [{ name, url }]
-export const prepareOptionsTR2 = (items: Array<Record<string, unknown>>): Option[] => {
+export const prepareOptionsTR2 = (items: RawItem[]): Option[] => {
 	const normalize = (u?: string) => {
 		if (!u) return "";
 		const trimmed = (u || "").trim();

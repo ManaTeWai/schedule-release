@@ -41,14 +41,14 @@ export default function GroupsLayout({ children }: Readonly<{ children: React.Re
 	const params = useParams();
 
 	useEffect(() => {
-		const prepared = prepareOptionsTR2(localData as Array<Record<string, unknown>>).map(
+		const prepared = prepareOptionsTR2(localData).map(
 			(item) =>
 				({
 					id: makeSafeId(String(item.id ?? item.url)),
 					name: item.name,
 					url: item.url,
 					schedule: [],
-				} as TeacherOption)
+				}) as TeacherOption,
 		);
 		setOptions(prepared);
 		setLoading(false);
