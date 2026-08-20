@@ -1,35 +1,32 @@
 services:
   web:
     build: ./site
-    container_name: schedule
-    restart: always
+    container_name: schedule_web
     ports:
       - "3000:3000"
     volumes:
-      - schedule_data:/app/src/data
-    environment:
-      - NODE_ENV=production
+      - schedule_data:/app/data:ro
+    restart: unless-stopped
 
-  parsers:
+  parser:
     build: ./parsers
-    container_name: schedule-parsers
-    restart: "no"
+    container_name: schedule_parser
     volumes:
-      - ./site/src/data:/data
-      - ./tmp_parsers_output:/tmp
-      - ./backups:/backups
-      - ./logs:/logs
-    env_file:
-      - .env
-
-  cron:
-    image: alpine:3.19
-    container_name: schedule-cron
-    restart: always
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./cron/crontab:/etc/crontabs/root
-    command: crond -f -d 8
+      - schedule_data:/data
+      - backups:/backups
+      - logs:/logs
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN}
+      CHAT_ID: ${CHAT_ID}
+    networks:
+      - internal
+    entrypoint: ["/bin/bash", "/app/run_parsers.sh"]
 
 volumes:
   schedule_data:
+  backups:
+  logs:
+
+networks:
+  internal:
+    internal: true

@@ -149,6 +149,20 @@ export const ScheduleTable = ({ schedule }: ScheduleTableProps) => {
 	const theme = useTheme();
 	const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
+		// Поддерживаем форму: либо массив `ClassSchedule[]`, либо объект
+		// { hasSchedule?: boolean, message?: string, lessons?: ClassSchedule[] }
+		let noScheduleAtAll = false;
+		let scheduleMessage: string | undefined;
+		const rawInput: unknown = schedule as unknown;
+		const inputSchedule: ClassSchedule[] = Array.isArray(schedule)
+			? schedule
+			: (rawInput && typeof rawInput === "object" && (rawInput as any).lessons ? (rawInput as any).lessons : []);
+
+		if (rawInput && typeof rawInput === "object" && (rawInput as any).hasSchedule === false) {
+			noScheduleAtAll = true;
+			scheduleMessage = (rawInput as any).message ?? "Расписание отсутствует";
+		}
+
 	// Дата начала отсчёта (например, 1 сентября 2025)
 	const startOfSemester = useMemo(() => new Date(2025, 8, 1), []);
 
@@ -158,8 +172,8 @@ export const ScheduleTable = ({ schedule }: ScheduleTableProps) => {
 
 	// Проверяем, все ли занятия имеют тип "both"
 	const allAreBoth = useMemo(() => {
-		return schedule.every((item) => item.week === "both");
-	}, [schedule]);
+		return inputSchedule.every((item) => item.week === "both");
+	}, [inputSchedule]);
 
 	// Если все занятия "both", не показываем табы
 	const showTabs = !allAreBoth;
@@ -167,8 +181,8 @@ export const ScheduleTable = ({ schedule }: ScheduleTableProps) => {
 	const [selectedWeek, setSelectedWeek] = useState<"current" | "next">("current");
 
 	// Разделяем занятия по типу недели
-	const numSchedule = useMemo(() => schedule.filter((item) => item.week === "num" || item.week === "both"), [schedule]);
-	const denSchedule = useMemo(() => schedule.filter((item) => item.week === "den" || item.week === "both"), [schedule]);
+	const numSchedule = useMemo(() => inputSchedule.filter((item) => item.week === "num" || item.week === "both"), [inputSchedule]);
+	const denSchedule = useMemo(() => inputSchedule.filter((item) => item.week === "den" || item.week === "both"), [inputSchedule]);
 
 	// Выбираем расписание для "Текущей недели" и "Следующей недели" в зависимости от текущего типа недели
 	const currentWeekSchedule = useMemo(() => {
@@ -183,10 +197,22 @@ export const ScheduleTable = ({ schedule }: ScheduleTableProps) => {
 	const filteredSchedule = selectedWeek === "current" ? currentWeekSchedule : nextWeekSchedule;
 
 	// Используем расписание без фильтрации, если все "both"
-	const finalSchedule = allAreBoth ? schedule : filteredSchedule;
+	const finalSchedule = allAreBoth ? inputSchedule : filteredSchedule;
+
+	// Проверка: если внешний флаг прямо указывает на отсутствие расписания
+	if (noScheduleAtAll) {
+		return (
+			<Paper sx={{ p: 3, textAlign: "center", mt: 2 }}>
+				<Htag tag="h2" className="mb">
+					{scheduleMessage}
+				</Htag>
+				<P size="small">Status: Расписания нет.</P>
+			</Paper>
+		);
+	}
 
 	// Проверка на пустое расписание *после* всех вычислений
-	if (!schedule || schedule.length === 0) {
+	if (!inputSchedule || inputSchedule.length === 0) {
 		return (
 			<Paper sx={{ p: 3, textAlign: "center", mt: 2 }}>
 				<Htag tag="h2" className="mb">

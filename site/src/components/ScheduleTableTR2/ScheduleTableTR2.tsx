@@ -124,11 +124,15 @@ export const ScheduleTableTR2 = ({ teacherUrl }: ScheduleTableProps) => {
 	// Извлекаем данные преподавателя из JSON
 	let currentWeek: ClassSchedule[] = [];
 	let nextWeek: ClassSchedule[] = [];
+	let noScheduleAtAll = false;
+	let scheduleMessage: string | undefined;
 
 	if (teacherUrl) {
 		const raw = localData as Array<{
 			landedUrl?: string;
 			schedule?: {
+				hasSchedule?: boolean;
+				message?: string;
 				currentWeek?: ClassSchedule[];
 				nextWeek?: ClassSchedule[];
 			};
@@ -136,6 +140,12 @@ export const ScheduleTableTR2 = ({ teacherUrl }: ScheduleTableProps) => {
 		}>;
 
 		const found = raw.find((r) => r.landedUrl === teacherUrl);
+
+		if (found && found.schedule && typeof found.schedule === "object" && found.schedule.hasSchedule === false) {
+			noScheduleAtAll = true;
+			scheduleMessage = found.schedule.message ?? "Расписание отсутствует";
+		}
+
 		currentWeek = found?.schedule?.currentWeek ?? [];
 		nextWeek = found?.schedule?.nextWeek ?? [];
 	}
@@ -166,7 +176,14 @@ export const ScheduleTableTR2 = ({ teacherUrl }: ScheduleTableProps) => {
 				<Tab value="next" label="Следующая неделя" />
 			</Tabs>
 
-			{!activeSchedule || activeSchedule.length === 0 ? (
+			{noScheduleAtAll ? (
+				<Paper sx={{ p: 3, textAlign: "center", mt: 2 }}>
+					<Htag tag="h2" className="mb">
+						{scheduleMessage ?? "Расписание отсутствует"}
+					</Htag>
+					<P size="small">Status: POD_042_OFFLINE.</P>
+				</Paper>
+			) : !activeSchedule || activeSchedule.length === 0 ? (
 				<Paper sx={{ p: 3, textAlign: "center", mt: 2 }}>
 					<Htag tag="h2" className="mb">
 						{selectedWeek === "current" ? "На текущую неделю пары отсутствуют" : "На следующую неделю пары отсутствуют"}

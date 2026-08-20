@@ -1,5 +1,9 @@
 // parser-tr2.js
 import puppeteer from "puppeteer";
+import path from "path";
+
+// immediate startup log to verify execution
+console.log("[parser_tr2] script loaded");
 import fs from "fs/promises";
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
@@ -149,7 +153,7 @@ async function deepParsePage(page, startUrl, currentLevel = 1, maxLevel = 4, par
 			id: a.getAttribute("id") || "",
 			text: a.textContent?.trim() || "",
 			href: a.getAttribute("href") || "",
-		}))
+		})),
 	);
 
 	console.log(`  -> Найдено ${postbackLinks.length} ссылок для клика на уровне ${currentLevel}.`);
@@ -391,6 +395,14 @@ async function main() {
 }
 
 // Запускаем парсер, если файл выполняется напрямую
-if (import.meta.url === `file://${process.argv[1]}`) {
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
 	main();
+} else if (process.argv[1] && process.argv[1].endsWith("parser_tr2.js") && process.argv[1].includes(" ") && __filename.includes(" ")) {
+	// запасной вариант на случай проблем с пробелами
+	main();
+} else {
+	// ничего
 }

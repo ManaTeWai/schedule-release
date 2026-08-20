@@ -80,7 +80,7 @@ export const prepareOptions = (items: RawItem[]): Option[] => {
 
 // Аналогичная функция для данных tr2: формирует список преподавателей в формате
 // "Преподаватель, кафедра" (parent через поле `from`). Возвращает [{ name, url }]
-export const prepareOptionsTR2 = (items: RawItem[]): Option[] => {
+export const prepareOptionsTR2 = (items: Array<Record<string, unknown>>): Option[] => {
 	const normalize = (u?: string) => {
 		if (!u) return "";
 		const trimmed = (u || "").trim();

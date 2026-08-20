@@ -2,3 +2,4 @@ node_modules/
 .DS_Store
 parsed_data_tr1.json
 parsed_data_tr2.json
+.env

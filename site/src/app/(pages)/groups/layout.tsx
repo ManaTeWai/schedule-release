@@ -9,7 +9,7 @@ import type React from "react";
 // helper type to satisfy createFilterOptions state param
 type CreateFilterState = Parameters<ReturnType<typeof createFilterOptions<Group>>>[1];
 import { Group, ClassSchedule } from "@/types";
-import { Select_comp } from "@/components";
+import { Select_comp, Keyboard_comp } from "@/components";
 import localData from "@/data/parsed_data_tr1.json";
 import { prepareOptions, makeSafeId } from "@/utils/prepareOptions";
 
@@ -30,6 +30,11 @@ export default function GroupsLayout({ children }: Readonly<{ children: React.Re
 	const router = useRouter();
 	const [options, setOptions] = useState<Group[]>([]);
 	const [loading, setLoading] = useState<boolean>(true);
+	const [open, setOpen] = useState(false);
+	const handleKeyboardEnter = () => {
+		inputRef.current?.focus();
+		setOpen(true);
+	};
 
 	const params = useParams();
 
@@ -82,6 +87,12 @@ export default function GroupsLayout({ children }: Readonly<{ children: React.Re
 
 	const inputRef = useRef<HTMLInputElement | null>(null);
 
+	const handleKeyboardInput = (value: string) => {
+		setInputValue(value);
+		setSelectedOption(null);
+		inputRef.current?.focus();
+	};
+
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const handleChange1 = (_: any, value: Group | null) => {
 		if (value) {
@@ -102,12 +113,19 @@ export default function GroupsLayout({ children }: Readonly<{ children: React.Re
 		<main className={styles.main}>
 			<Select_comp />
 			<Autocomplete
+				open={open}
+				onOpen={() => setOpen(true)}
+				onClose={() => setOpen(false)}
 				options={options}
 				getOptionLabel={(option) => option.name}
 				value={selectedOption}
 				onChange={handleChange1}
 				inputValue={inputValue}
-				onInputChange={(event: React.SyntheticEvent, v: string) => setInputValue(v)}
+				onInputChange={(_, value, reason) => {
+					if (reason === "input") {
+						setInputValue(value);
+					}
+				}}
 				className="mb"
 				loading={loading}
 				loadingText="Загрузка..."
@@ -125,7 +143,9 @@ export default function GroupsLayout({ children }: Readonly<{ children: React.Re
 						{...params}
 						label="Выберите группу"
 						variant="outlined"
-						inputRef={inputRef}
+						inputRef={(el) => {
+							inputRef.current = el;
+						}}
 						InputProps={{
 							...params.InputProps,
 							endAdornment: (
@@ -139,6 +159,7 @@ export default function GroupsLayout({ children }: Readonly<{ children: React.Re
 				)}
 				sx={{ width: { xs: "100%", sm: 500 } }}
 			/>
+			{/* <Keyboard_comp value={inputValue} onChange={handleKeyboardInput} onEnter={handleKeyboardEnter}/> */}
 			{children}
 		</main>
 	);

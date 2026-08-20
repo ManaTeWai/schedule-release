@@ -1,13 +1,16 @@
-FROM node:24-slim
+FROM node:20-alpine
 
-WORKDIR /parsers
+RUN apk add --no-cache bash curl jq
 
-# jq нужен для валидации JSON
-RUN apt-get update && apt-get install -y jq curl && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package*.json ./
+RUN npm ci --omit=dev
 
 COPY . .
 
-CMD ["bash", "/parsers/run_parsers.sh"]
+RUN chmod +x run_parsers.sh
+
+USER node
+
+ENTRYPOINT ["/bin/bash", "/app/run_parsers.sh"]

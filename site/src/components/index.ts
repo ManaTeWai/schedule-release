@@ -7,3 +7,4 @@ export * from "./Aside/Aside";
 export * from "./Select_comp/Select_comp";
 export * from "./ScheduleTable/ScheduleTable";
 export * from "./ScheduleTableTR2/ScheduleTableTR2";
+export * from "./Keyboard/Keyboard";

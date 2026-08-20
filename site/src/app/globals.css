@@ -99,6 +99,39 @@ hr {
 	margin: 0;
 }
 
+.kiosk-keyboard {
+	padding: 12px;
+	border-radius: 16px;
+}
+
+.kiosk-keyboard.hg-theme-default {
+	background-color: var(--bg-color) !important;
+}
+
+.kiosk-keyboard .hg-button,
+.kiosk-keyboard button.hg-button {
+	background-color: var(--background-color) !important;
+	color: var(--text-color) !important;
+	border: 1px solid var(--bg-color) !important;
+	border-radius: 10px;
+	height: 58px;
+	font-size: 22px;
+	transition: 0.15s;
+}
+
+.kiosk-keyboard .hg-button span,
+.kiosk-keyboard .hg-button svg {
+	color: var(--text-color) !important;
+}
+
+.kiosk-keyboard .hg-button:hover,
+.kiosk-keyboard .hg-button:active,
+.kiosk-keyboard .hg-button.hg-activeButton,
+.kiosk-keyboard .hg-button.hg-selectedButton {
+	background-color: var(--aside-bg-color) !important;
+	color: var(--text-color) !important;
+}
+
 .mb {
 	margin-bottom: 25px !important;
 }
